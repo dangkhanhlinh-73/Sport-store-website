@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Thanh Toán</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+    h2 { color: #4caf50; }
+    ul { padding-left: 20px; }
+    .total { font-weight: bold; color: #e91e63; }
+    input, button, select {
+      padding: 10px;
+      margin-top: 10px;
+      width: 100%;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    label {
+      margin-top: 10px;
+      display: block;
+    }
+    #extra-info {
+      margin-top: 20px;
+      background: #f1f1f1;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+    }
+    #extra-info img {
+      max-width: 200px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Xác Nhận Thanh Toán</h2>
+  <div id="cart-content"></div>
+
+  <h3>Thông tin khách hàng</h3>
+  <input type="text" id="customer-name" placeholder="Họ và tên" required />
+  <input type="text" id="customer-phone" placeholder="Số điện thoại" required />
+
+  <label for="payment-method">Phương thức thanh toán</label>
+  <select id="payment-method" required>
+    <option value="">-- Chọn phương thức --</option>
+    <option value="cod">Thanh toán khi nhận hàng (COD)</option>
+    <option value="bank">Chuyển khoản ngân hàng</option>
+    <option value="momo">Ví Momo</option>
+    <option value="zalopay">Ví ZaloPay</option>
+  </select>
+
+  <div id="extra-info"></div>
+
+  <button id="confirm-payment">Xác Nhận</button>
+
+  <script>
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const contentDiv = document.getElementById("cart-content");
+    const extraInfoDiv = document.getElementById("extra-info");
+
+    if (cart.length === 0) {
+      contentDiv.innerHTML = "<p>Không có sản phẩm nào trong giỏ.</p>";
+    } else {
+      let html = "<ul>";
+      let total = 0;
+      cart.forEach((item) => {
+        const price = Number(item.price.replace("đ", "").replace(/\./g, ""));
+        total += price;
+        html += `<li>${item.name} - ${item.price}</li>`;
+      });
+      html += "</ul>";
+      html += `<p class="total">Tổng tiền: ${total.toLocaleString()}đ</p>`;
+      contentDiv.innerHTML = html;
+    }
+
+    document.getElementById("payment-method").addEventListener("change", function () {
+      const method = this.value;
+      let html = "";
+
+      if (method === "bank") {
+        html = `
+          <h4>Chuyển khoản ngân hàng</h4>
+          <p><strong>Ngân hàng:</strong> Vietcombank</p>
+          <p><strong>Số tài khoản:</strong> 0123456789</p>
+          <p><strong>Chủ tài khoản:</strong> Nguyen Van A</p>
+          <p><em>Nội dung chuyển khoản:</em> [Họ tên] - [Số điện thoại]</p>
+        `;
+      } else if (method === "momo") {
+        html = `
+          <h4>Thanh toán bằng Ví Momo</h4>
+          <p>Quét mã QR bên dưới bằng app Momo để thanh toán:</p>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ThanhToanMomo" alt="QR Momo">
+        `;
+      } else if (method === "zalopay") {
+        html = `
+          <h4>Thanh toán bằng ZaloPay</h4>
+          <p>Quét mã QR bên dưới bằng app ZaloPay để thanh toán:</p>
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=ThanhToanZaloPay" alt="QR ZaloPay">
+        `;
+      }
+
+      extraInfoDiv.innerHTML = html;
+      extraInfoDiv.style.display = html ? "block" : "none";
+    });
+
+    document.getElementById("confirm-payment").addEventListener("click", function () {
+      const name = document.getElementById("customer-name").value.trim();
+      const phone = document.getElementById("customer-phone").value.trim();
+      const paymentMethod = document.getElementById("payment-method").value;
+
+      if (!name || !phone || !paymentMethod) {
+        alert("Vui lòng nhập đầy đủ thông tin và chọn phương thức thanh toán!");
+        return;
+      }
+
+      let paymentText = "";
+      switch (paymentMethod) {
+        case "cod":
+          paymentText = "Thanh toán khi nhận hàng (COD)";
+          break;
+        case "bank":
+          paymentText = "Chuyển khoản ngân hàng";
+          break;
+        case "momo":
+          paymentText = "Ví Momo";
+          break;
+        case "zalopay":
+          paymentText = "Ví ZaloPay";
+          break;
+      }
+
+      alert(`🎉 Cảm ơn ${name}, đơn hàng của bạn đã được ghi nhận!\nPhương thức thanh toán: ${paymentText}`);
+      localStorage.removeItem("cart");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

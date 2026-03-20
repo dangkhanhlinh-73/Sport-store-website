@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Sản Phẩm - SportStore</title>
+    <link rel="stylesheet" href="banhang.css">
+    <style>
+        .admin-container {
+            padding: 20px 10%;
+        }
+        .admin-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        form {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        form input, form select, form button {
+            padding: 8px;
+            font-size: 1rem;
+        }
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+        .product-table th, .product-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        .product-table img {
+            height: 50px;
+        }
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .btn-edit { background: #27ae60; }
+        .btn-delete { background: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <h2>Quản Lý Sản Phẩm</h2>
+        
+        <!-- Form thêm/sửa -->
+        <form id="product-form">
+            <input type="hidden" id="edit-index">
+            <input type="text" id="name" placeholder="Tên sản phẩm" required>
+            <input type="number" id="price" placeholder="Giá" required>
+            <input type="text" id="img" placeholder="Link ảnh" required>
+            <select id="category" required>
+                <option value="">--Chọn danh mục--</option>
+                <option value="bongda">Bóng Đá</option>
+                <option value="gym">Gym</option>
+                <option value="chaybo">Chạy Bộ</option>
+                <option value="phukien">Phụ Kiện</option>
+            </select>
+            <button type="submit" class="btn-primary">Lưu Sản Phẩm</button>
+        </form>
+
+        <!-- Bảng sản phẩm -->
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Tên</th>
+                    <th>Giá</th>
+                    <th>Danh mục</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody id="product-list-admin"></tbody>
+        </table>
+    </div>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+
+        function saveProducts() {
+            localStorage.setItem("products", JSON.stringify(products));
+        }
+
+        function renderProducts() {
+            const list = document.getElementById("product-list-admin");
+            list.innerHTML = products.map((p, index) => `
+                <tr>
+                    <td><img src="${p.img}" alt="${p.name}"></td>
+                    <td>${p.name}</td>
+                    <td>${p.price.toLocaleString()}đ</td>
+                    <td>${p.category}</td>
+                    <td>
+                        <button class="btn btn-edit" onclick="editProduct(${index})">Sửa</button>
+                        <button class="btn btn-delete" onclick="deleteProduct(${index})">Xóa</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function editProduct(index) {
+            const p = products[index];
+            document.getElementById("edit-index").value = index;
+            document.getElementById("name").value = p.name;
+            document.getElementById("price").value = p.price;
+            document.getElementById("img").value = p.img;
+            document.getElementById("category").value = p.category;
+        }
+
+        function deleteProduct(index) {
+            if (confirm("Bạn có chắc muốn xóa sản phẩm này?")) {
+                products.splice(index, 1);
+                saveProducts();
+                renderProducts();
+            }
+        }
+
+        document.getElementById("product-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const name = document.getElementById("name").value.trim();
+            const price = parseInt(document.getElementById("price").value);
+            const img = document.getElementById("img").value.trim();
+            const category = document.getElementById("category").value;
+            const editIndex = document.getElementById("edit-index").value;
+
+            if (editIndex) {
+                products[editIndex] = { name, price, img, category };
+            } else {
+                products.push({ name, price, img, category });
+            }
+
+            saveProducts();
+            renderProducts();
+            this.reset();
+            document.getElementById("edit-index").value = "";
+        });
+
+        renderProducts();
+    </script>
+
+</body>
+</html>
